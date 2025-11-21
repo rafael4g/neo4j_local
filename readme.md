@@ -2,6 +2,11 @@
 
 Este projeto tem como objetivo manipular e analisar grafos utilizando o banco de dados **Neo4j** integrado com Python por meio da biblioteca oficial **neo4j**.
 
+#### Schema Inicial
+<h1 align="center">
+  <img alt="Projeto Arrecadacao Parceiros PAP" title="Projeto" src=".github/schema_neo4j.png"  />
+</h1>
+
 ## 🚀 Tecnologias Utilizadas
 - **Python 3.x**
 - **Neo4j Database** (local ou AuraDB)

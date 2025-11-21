@@ -29,6 +29,7 @@ def df_map() -> pd.DataFrame:
         select 
             NM_COLABORADOR as name
             , NM_CARGO as position
+            , replace( trim(string_split(NM_CARGO, ' ')[1]) ,'.','') AS position_flag
             , NM_NIVEL_ESCOLARIDADE as education
             , GESTOR as works_for
             , GERENCIA_AREA as manager
@@ -63,21 +64,26 @@ def df_colors() -> pd.DataFrame:
                     )
                 ) as DT_VIGENCIA 
             from '{path_files}'
-        )
-            
-        select distinct
-            , NM_CARGO as position           
-            , case 
-                when NM_CARGO like 'ESP%' then '#ff8c00'::varchar
-                when NM_CARGO like 'ASSIST%' then '#1e90ff'::varchar
-                when NM_CARGO like 'ANL%' then '#32cd32'::varchar
-                when NM_CARGO like 'DIR%' then '#000000'::varchar
-                else '#c0c0c0'::varchar end as color
-        from v__selected
-        where 1=1
-        and DT_VIGENCIA = 202510
-        and LEFT(trim(NM_REGIONAL),3) = 'RSI'
-        and TRIM(NM_CIDADE) = 'CAMPINAS'
+        ),
+        
+        v__transform as(            
+            select 
+                distinct               
+                replace( trim(string_split(NM_CARGO, ' ')[1]) ,'.','') AS position_flag		
+            from v__selected
+            where 1=1
+            and DT_VIGENCIA = 202510
+            and LEFT(trim(NM_REGIONAL),3) = 'RSI'
+            and TRIM(NM_CIDADE) = 'CAMPINAS'
+        )    
+        
+        select		
+            position_flag
+            , '#' || lpad(hex(floor(random() * 16777215)::int), 6, '0') AS color_code
+            , count(*) as tt
+        from v__transform
+        group by all
+        order by 2 desc
     """
     df = con.execute(q).fetch_df()
     df_colors = df.to_dict("records")

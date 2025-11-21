@@ -1,2 +1,8 @@
 .venv
+.duckdb
+.csv
 glossary.md
+*__pycache*
+*.pytest_cache
+*.pyc
+*.ipynb_checkpoints

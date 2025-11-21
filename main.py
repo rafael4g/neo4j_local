@@ -1,7 +1,8 @@
 from neo4j import GraphDatabase, RoutingControl
-from src.utils import df_map
+from src.utils import df_map, df_colors
 
 company_map = df_map()
+colors_map = df_colors()
 
 def add_friend_with_params(driver, name, friend_name):
     """ with gui-database """
@@ -20,14 +21,29 @@ def add_friend_with_params(driver, name, friend_name):
 def add_friend_with_dict(driver):
     driver.execute_query(
         """
-        UNWIND $company_map as entry
-        MERGE (p:Person {name: entry.name, position: entry.position, education: entry.education, color: entry.color})
-        WITH entry, p
+        UNWIND $company_map AS entry
+        UNWIND $colors_map AS col
+        WITH entry, col
+        WHERE entry.position_flag CONTAINS col.position_flag
+        MERGE (p:Person {
+            name: entry.name,
+            position: entry.position,
+            position_flag: entry.position_flag,
+            education: entry.education,
+            works_for: entry.works_for
+        })
+        MERGE (c:Color {
+            name: col.position_flag,
+            color: col.color_code
+        })
+        MERGE (p)-[:COLORS]->(c)
+
+        WITH p, entry
         WHERE entry.works_for IS NOT NULL
         MERGE (p2:Person {name: entry.works_for})
         MERGE (p)-[:WORKS_FOR]->(p2)
         """,
-        parameters_={"company_map": company_map},        
+        parameters_={"company_map": company_map, "colors_map": colors_map}          
     )    
 
 def print_friends(driver, name):
@@ -41,19 +57,9 @@ def print_friends(driver, name):
 
 URI = "neo4j://localhost:7687"
 AUTH = ("neo4j", "123456")
-DATABASE="gui-database"
+DATABASE="teste"
 
-# Gerenciador de Contexto
-# Merge realiza REPLACE ou criará novos nós diferentes dos parametros iniciais
-# Create cria novos nós 
-# First Test
-## with GraphDatabase.driver(URI, auth=AUTH, database=DATABASE) as driver:     
-##     add_friend(driver, "Arthur", "Guinevere")        
-##     add_friend(driver, "Arthur", "Lancelot")  
-##     add_friend(driver, "Arthur", "Merlin")   
-##     add_friend(driver, "Arthur", "Green Knight")   
-##     print_friends(driver, "Arthur")  
-# 
+# Gerenciador de Contexto 
 with GraphDatabase.driver(URI, auth=AUTH, database=DATABASE) as driver:
        add_friend_with_dict(driver)
        print('Concluido!')
